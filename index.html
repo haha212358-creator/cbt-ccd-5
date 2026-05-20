@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CBT 個案概念化圖 (CCD)</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #f4f2ec;
+  --surface: #ffffff;
+  --text: #2c2c2c;
+  --text-sec: #6b6b6b;
+  --text-hint: #a0a0a0;
+  --border: #d4d0c8;
+  --border-focus: #8b7355;
+  --accent: #5c4a32;
+  --accent-light: #8b7355;
+  --line: #8b7355;
+  --line-dashed: #b8a88a;
+  --block-0: #faf8f4;
+  --block-1: #f5f0e6;
+  --block-2: #f0ebe0;
+  --block-3: #ebe5d8;
+  --sit-0: #f7f4ee;
+  --sit-1: #f2ede4;
+  --sit-2: #ede7db;
+  --sit-3: #f5efe5;
+  --sit-4: #f0eadf;
+  --shadow-sm: 0 1px 3px rgba(92,74,50,.08);
+  --shadow-md: 0 4px 12px rgba(92,74,50,.1);
+  --shadow-lg: 0 8px 24px rgba(92,74,50,.12);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  font-family:'Noto Sans TC',sans-serif;
+  background:var(--bg);
+  color:var(--text);
+  min-height:100vh;
+}
+
+/* ── Header ── */
+.header{
+  background:var(--accent);
+  color:#fff;
+  padding:28px 24px 20px;
+  position:sticky;top:0;z-index:100;
+  box-shadow:var(--shadow-lg);
+}
+.header h1{font-size:21px;font-weight:700;letter-spacing:2px;margin-bottom:3px}
+.header p{font-size:12px;opacity:.65;font-weight:300;letter-spacing:1px}
+.header-actions{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap;align-items:center}
+.hbtn{
+  background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.25);
+  color:#fff;padding:6px 14px;border-radius:6px;font-size:12px;
+  font-family:inherit;cursor:pointer;transition:.2s;user-select:none;
+}
+.hbtn:hover{background:rgba(255,255,255,.25)}
+.hbtn.active{background:#fff;color:var(--accent);font-weight:600}
+
+/* Export dropdown */
+.export-wrap{position:relative;display:inline-block}
+.export-menu{
+  display:none;position:absolute;top:100%;left:0;margin-top:6px;
+  background:#fff;border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.18);
+  min-width:160px;overflow:hidden;z-index:200;
+}
+.export-menu.open{display:block}
+.export-item{
+  display:block;width:100%;padding:10px 16px;border:none;background:none;
+  font-family:inherit;font-size:13px;color:#2c2c2c;cursor:pointer;
+  text-align:left;transition:.15s;
+}
+.export-item:hover{background:#f0ebe0}
+.export-item span{font-size:11px;color:#999;margin-left:6px}
+
+/* ── Guide ── */
+.guide{
+  background:var(--surface);border-bottom:1px solid var(--border);
+  padding:20px 24px;font-size:13px;line-height:1.9;color:var(--text-sec);
+  display:none;
+}
+.guide.open{display:block}
+.guide h3{color:var(--accent);font-size:14px;margin-bottom:10px;font-weight:600}
+.guide ol{padding-left:20px}
+.guide li{margin-bottom:5px}
+.guide strong{color:var(--text);font-weight:500}
+
+/* ── Layout ── */
+.wrap{max-width:100%;margin:0 auto;padding:24px 16px 100px}
+.view-edit,.view-summary{display:none}
+.view-edit.active,.view-summary.active{display:block}
+
+/* ── Top blocks ── */
+.top-section-wrap{max-width:900px;margin:0 auto}
+.feedback-zone{position:relative;margin-left:52px}
+@media(max-width:640px){.feedback-zone{margin-left:0}}
+.feedback-line{
+  position:absolute;left:-28px;top:0;bottom:0;
+  border-left:2px dashed var(--line-dashed);
+}
+.feedback-lbl{
+  position:absolute;left:-48px;top:50%;
+  transform:translateY(-50%) rotate(-90deg);
+  transform-origin:center center;
+  font-size:9px;color:var(--line-dashed);letter-spacing:2px;
+  white-space:nowrap;font-weight:500;
+  pointer-events:none;
+}
+@media(max-width:640px){.feedback-line,.feedback-lbl{display:none}}
+
+.top-block{
+  border:1.5px solid var(--border);border-radius:10px;
+  padding:14px 16px;box-shadow:var(--shadow-sm);
+  transition:border-color .2s,box-shadow .2s;
+}
+.top-block:hover{border-color:var(--border-focus);box-shadow:var(--shadow-md)}
+.bl-head{display:flex;align-items:baseline;gap:8px;margin-bottom:8px;flex-wrap:wrap}
+.bl-label{font-weight:600;font-size:14px;color:var(--accent);letter-spacing:.5px}
+.bl-hint{font-size:11px;color:var(--text-hint);font-weight:300}
+textarea{
+  width:100%;resize:none;overflow:hidden;
+  font-family:inherit;font-size:13px;line-height:1.7;
+  border:1px solid transparent;border-radius:6px;
+  padding:8px 10px;background:rgba(255,255,255,.6);color:var(--text);
+  transition:border-color .2s,background .2s;
+}
+textarea:focus{outline:none;border-color:var(--border-focus);background:#fff}
+textarea::placeholder{color:var(--text-hint);font-size:12px}
+
+/* ── Connector ── */
+.conn{display:flex;justify-content:center;height:28px}
+.conn-line{
+  width:2px;height:100%;background:var(--line);position:relative;
+}
+.conn-line::after{
+  content:'';position:absolute;bottom:-5px;left:-4px;
+  border-left:5px solid transparent;border-right:5px solid transparent;
+  border-top:6px solid var(--line);
+}
+
+/* ── Branch line ── */
+.branch{display:flex;justify-content:center;margin-bottom:6px}
+.branch-bar{width:90%;height:2px;background:var(--line);position:relative}
+.branch-tick{
+  position:absolute;top:0;width:2px;height:16px;
+  background:var(--line);transform:translateX(-1px);
+}
+
+/* ── Situations ── */
+.sit-header{
+  display:flex;align-items:center;justify-content:space-between;
+  margin-top:8px;margin-bottom:16px;padding:0 4px;
+}
+.sit-title{font-size:13px;color:var(--text-sec);font-weight:500;letter-spacing:1px}
+.add-btn{
+  background:var(--accent);color:#fff;border:none;
+  padding:6px 16px;border-radius:6px;font-size:12px;
+  font-family:inherit;cursor:pointer;font-weight:500;transition:.2s;
+}
+.add-btn:hover{background:#4a3b28}
+
+.sit-grid{
+  display:flex;
+  gap:16px;
+  overflow-x:auto;
+  padding-bottom:8px;
+}
+.sit-col{
+  position:relative;
+  min-width:260px;
+  flex:1 1 0;
+}
+
+.sit-num{
+  text-align:center;font-size:12px;font-weight:600;
+  color:var(--accent-light);letter-spacing:2px;margin-bottom:10px;
+  display:flex;align-items:center;justify-content:center;gap:8px;
+}
+.rm-btn{
+  background:none;border:none;color:#c77;font-size:14px;
+  cursor:pointer;padding:2px 6px;border-radius:4px;transition:.2s;
+}
+.rm-btn:hover{background:rgba(200,100,100,.1)}
+
+.sit-block{
+  border:1.5px solid var(--border);border-radius:8px;
+  padding:12px 14px;box-shadow:var(--shadow-sm);
+  transition:border-color .2s,box-shadow .2s;
+}
+.sit-block:hover{border-color:var(--border-focus);box-shadow:var(--shadow-md)}
+.sit-label{font-size:12px;font-weight:600;color:var(--accent);margin-bottom:6px;letter-spacing:.5px}
+.sit-block textarea{font-size:12px;line-height:1.6;padding:6px 8px;background:rgba(255,255,255,.5)}
+.sit-block textarea::placeholder{font-size:11px}
+
+/* ── Summary ── */
+.sum-section{
+  background:var(--surface);border:1.5px solid var(--border);
+  border-radius:10px;padding:20px;margin-bottom:16px;box-shadow:var(--shadow-sm);
+  max-width:900px;margin-left:auto;margin-right:auto;
+}
+.sum-label{font-size:12px;font-weight:600;color:var(--accent);letter-spacing:1px;margin-bottom:6px;text-transform:uppercase}
+.sum-content{font-size:13px;line-height:1.8;white-space:pre-wrap}
+.sum-empty{color:var(--text-hint);font-style:italic;font-size:12px}
+.sum-sit-grid{display:flex;gap:16px;margin-top:12px;overflow-x:auto;padding-bottom:8px}
+.sum-card{background:var(--block-0);border:1px solid var(--border);border-radius:8px;padding:14px;min-width:240px;flex:1 1 0}
+.sum-card h4{font-size:13px;color:var(--accent);margin-bottom:10px;font-weight:600}
+.sum-field{margin-bottom:8px}
+.sum-fl{font-size:11px;color:var(--accent-light);font-weight:600;margin-bottom:2px}
+.sum-fv{font-size:12px;line-height:1.6;white-space:pre-wrap}
+
+/* scrollbar */
+.sit-grid::-webkit-scrollbar,.sum-sit-grid::-webkit-scrollbar{height:6px}
+.sit-grid::-webkit-scrollbar-thumb,.sum-sit-grid::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px}
+
+@media(max-width:640px){
+  .sit-col{min-width:240px}
+}
+</style>
+</head>
+<body>
+
+<!-- Header -->
+<div class="header">
+  <h1>CBT 個案概念化圖</h1>
+  <p>Cognitive Conceptualization Diagram — J. Beck</p>
+  <div class="header-actions">
+    <button class="hbtn active" id="btn-edit" onclick="switchTab('edit')">✎ 編輯</button>
+    <button class="hbtn" id="btn-summary" onclick="switchTab('summary')">◉ 總覽</button>
+    <button class="hbtn" id="btn-guide" onclick="toggleGuide()">? 使用指引</button>
+    <div class="export-wrap">
+      <button class="hbtn" id="btn-export" onclick="toggleExport()">↓ 匯出 ▾</button>
+      <div class="export-menu" id="export-menu">
+        <button class="export-item" onclick="exportPdf();closeExport()">📄 匯出為 PDF<span>透過列印功能</span></button>
+        <button class="export-item" onclick="exportWord();closeExport()">📝 匯出為 Word<span>.docx 檔案</span></button>
+      </div>
+    </div>
+    <button class="hbtn" onclick="clearAll()">✕ 清除</button>
+  </div>
+</div>
+
+<!-- Guide -->
+<div class="guide" id="guide">
+  <h3>如何使用 CCD 進行個案概念化？</h3>
+  <ol>
+    <li><strong>由下而上（情境→核心信念）：</strong>先從具體情境開始，記錄自動化思考，再探索其背後意義，逐步推導出核心信念。這是臨床上最常見的方式。</li>
+    <li><strong>由上而下（生命史→行為）：</strong>若已有假設性的核心信念，可從生命史出發，向下推導中介信念、因應策略，再對照具體情境驗證。</li>
+    <li><strong>回饋迴圈：</strong>自動化思考的「意義」應與核心信念相互呼應（圖表左側虛線箭頭）。若不一致，需重新檢視概念化。</li>
+    <li><strong>跨情境比較：</strong>至少記錄三個情境，觀察自動化思考的共同主題，有助於辨識穩定的核心信念。</li>
+  </ol>
+</div>
+
+<!-- Content -->
+<div class="wrap">
+  <!-- Edit View -->
+  <div class="view-edit active" id="view-edit">
+    <div class="top-section-wrap">
+      <div class="feedback-zone">
+        <div class="feedback-line"></div>
+        <span class="feedback-lbl">↑ 回饋迴圈 FEEDBACK</span>
+        <div id="top-blocks"></div>
+      </div>
+    </div>
+
+    <div class="top-section-wrap">
+      <div class="feedback-zone">
+        <div class="conn"><div class="conn-line"></div></div>
+        <div class="branch"><div class="branch-bar" id="branch-bar"></div></div>
+      </div>
+    </div>
+
+    <div class="sit-header">
+      <span class="sit-title">具體情境分析</span>
+      <button class="add-btn" onclick="addSituation()">+ 新增情境</button>
+    </div>
+    <div class="sit-grid" id="sit-grid"></div>
+  </div>
+
+  <!-- Summary View -->
+  <div class="view-summary" id="view-summary"></div>
+</div>
+
+<!-- Click outside to close export menu -->
+<script>
+document.addEventListener('click',function(e){
+  const wrap=document.querySelector('.export-wrap');
+  if(wrap && !wrap.contains(e.target)) closeExport();
+});
+</script>
+
+<script>
+// ── Data ──
+const TOP_FIELDS = [
+  {key:'lifeHistory',   label:'相關生命史',               hint:'記錄與核心信念形成相關的重要生命經驗',       ph:'例如：童年經歷、重大事件、家庭背景...', bg:'var(--block-0)', rows:2},
+  {key:'coreBeliefs',   label:'核心信念',                 hint:'個案對自己、他人、世界最深層的信念',         ph:'例如："我是不夠好的"、"世界是危險的"...', bg:'var(--block-1)', rows:2},
+  {key:'intermediateBeliefs', label:'中介信念：假設／態度／規則', hint:'由核心信念衍生的假設、態度與規則', ph:'例如：假設——"如果我不完美，別人就會拒絕我"\n態度——"犯錯是不可接受的"\n規則——"我必須時刻表現完美"', bg:'var(--block-2)', rows:3},
+  {key:'copingStrategies', label:'因應策略',              hint:'個案為了應對核心信念所發展出的策略',         ph:'例如：過度準備、迴避社交、尋求reassurance...', bg:'var(--block-3)', rows:2},
+];
+
+const SIT_FIELDS = [
+  {key:'situation', label:'情境',           ph:'描述具體情境...', bg:'var(--sit-0)', rows:2},
+  {key:'thoughts',  label:'自動化思考',      ph:'當下腦中浮現的想法...', bg:'var(--sit-1)', rows:2},
+  {key:'meaning',   label:'自動化思考的意義', ph:'這個想法對個案的意義是什麼？\n（連結回核心信念）', bg:'var(--sit-2)', rows:3},
+  {key:'emotion',   label:'情緒',           ph:'情緒及強度 (0-100%)...', bg:'var(--sit-3)', rows:2},
+  {key:'behavior',  label:'行為',           ph:'個案的行為反應...', bg:'var(--sit-4)', rows:2},
+];
+
+let state = {
+  lifeHistory:'', coreBeliefs:'', intermediateBeliefs:'', copingStrategies:'',
+  situations:[
+    {situation:'',thoughts:'',meaning:'',emotion:'',behavior:''},
+    {situation:'',thoughts:'',meaning:'',emotion:'',behavior:''},
+    {situation:'',thoughts:'',meaning:'',emotion:'',behavior:''},
+  ]
+};
+
+// ── Auto-resize ──
+function autoResize(el){
+  el.style.height='auto';
+  el.style.height=el.scrollHeight+'px';
+}
+
+// ── Render Top Blocks ──
+function renderTop(){
+  const c=document.getElementById('top-blocks');
+  let html='';
+  TOP_FIELDS.forEach((f,i)=>{
+    if(i>0) html+='<div class="conn"><div class="conn-line"></div></div>';
+    html+=`<div class="top-block" style="background:${f.bg}">
+      <div class="bl-head">
+        <span class="bl-label">${f.label}</span>
+        <span class="bl-hint">${f.hint}</span>
+      </div>
+      <textarea rows="${f.rows}" placeholder="${f.ph}"
+        oninput="state['${f.key}']=this.value;autoResize(this)"
+        id="top-${f.key}">${state[f.key]}</textarea>
+    </div>`;
+  });
+  c.innerHTML=html;
+  c.querySelectorAll('textarea').forEach(t=>autoResize(t));
+}
+
+// ── Render Situations ──
+function renderSituations(){
+  const grid=document.getElementById('sit-grid');
+  let html='';
+  state.situations.forEach((sit,i)=>{
+    html+=`<div class="sit-col">
+      <div class="sit-num">情境 #${i+1}
+        ${state.situations.length>1?`<button class="rm-btn" onclick="removeSituation(${i})" title="移除此情境">✕</button>`:''}
+      </div>`;
+    SIT_FIELDS.forEach((f,fi)=>{
+      if(fi>0) html+='<div class="conn"><div class="conn-line"></div></div>';
+      html+=`<div class="sit-block" style="background:${f.bg}">
+        <div class="sit-label">${f.label}</div>
+        <textarea rows="${f.rows}" placeholder="${f.ph}"
+          oninput="state.situations[${i}]['${f.key}']=this.value;autoResize(this)"
+          id="sit-${i}-${f.key}">${sit[f.key]}</textarea>
+      </div>`;
+    });
+    html+='</div>';
+  });
+  grid.innerHTML=html;
+  grid.querySelectorAll('textarea').forEach(t=>autoResize(t));
+  renderBranch();
+}
+
+function renderBranch(){
+  const bar=document.getElementById('branch-bar');
+  let html='';
+  const n=state.situations.length;
+  state.situations.forEach((_,i)=>{
+    const pct=n===1?50:(i/(n-1))*100;
+    html+=`<div class="branch-tick" style="left:${pct}%"></div>`;
+  });
+  bar.innerHTML=html;
+}
+
+// ── Summary ──
+function renderSummary(){
+  const c=document.getElementById('view-summary');
+  let html='';
+  TOP_FIELDS.forEach(f=>{
+    const v=state[f.key];
+    html+=`<div class="sum-section">
+      <div class="sum-label">${f.label}</div>
+      ${v?`<div class="sum-content">${esc(v)}</div>`:`<div class="sum-empty">尚未填寫</div>`}
+    </div>`;
+  });
+  html+='<div class="sum-section" style="max-width:none"><div class="sum-label">情境分析</div><div class="sum-sit-grid">';
+  state.situations.forEach((sit,i)=>{
+    html+=`<div class="sum-card"><h4>情境 #${i+1}</h4>`;
+    SIT_FIELDS.forEach(f=>{
+      html+=`<div class="sum-field">
+        <div class="sum-fl">${f.label}</div>
+        <div class="sum-fv">${sit[f.key]?esc(sit[f.key]):'<span class="sum-empty">尚未填寫</span>'}</div>
+      </div>`;
+    });
+    html+='</div>';
+  });
+  html+='</div></div>';
+  c.innerHTML=html;
+}
+
+function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/\n/g,'<br>')}
+
+// ── Actions ──
+function addSituation(){
+  state.situations.push({situation:'',thoughts:'',meaning:'',emotion:'',behavior:''});
+  renderSituations();
+}
+function removeSituation(i){
+  if(state.situations.length<=1)return;
+  state.situations.splice(i,1);
+  renderSituations();
+}
+
+function switchTab(tab){
+  document.getElementById('btn-edit').classList.toggle('active',tab==='edit');
+  document.getElementById('btn-summary').classList.toggle('active',tab==='summary');
+  document.getElementById('view-edit').classList.toggle('active',tab==='edit');
+  document.getElementById('view-summary').classList.toggle('active',tab==='summary');
+  if(tab==='summary') renderSummary();
+}
+
+function toggleGuide(){
+  const g=document.getElementById('guide');
+  const b=document.getElementById('btn-guide');
+  g.classList.toggle('open');
+  b.classList.toggle('active');
+}
+
+function toggleExport(){
+  document.getElementById('export-menu').classList.toggle('open');
+}
+function closeExport(){
+  document.getElementById('export-menu').classList.remove('open');
+}
+
+function clearAll(){
+  if(!confirm('確定要清除所有資料嗎？'))return;
+  state={
+    lifeHistory:'',coreBeliefs:'',intermediateBeliefs:'',copingStrategies:'',
+    situations:[
+      {situation:'',thoughts:'',meaning:'',emotion:'',behavior:''},
+      {situation:'',thoughts:'',meaning:'',emotion:'',behavior:''},
+      {situation:'',thoughts:'',meaning:'',emotion:'',behavior:''},
+    ]
+  };
+  renderTop();renderSituations();
+}
+
+// ── Export PDF ──
+function exportPdf(){
+  const printContent = buildPrintHTML();
+  const printWindow = window.open('','_blank','width=900,height=700');
+  printWindow.document.write(printContent);
+  printWindow.document.close();
+  printWindow.onload = function(){
+    setTimeout(()=>{ printWindow.print(); }, 400);
+  };
+}
+
+function buildPrintHTML(){
+  const sitCols = Math.min(state.situations.length, 3);
+  let html = `<!DOCTYPE html><html lang="zh-TW"><head><meta charset="UTF-8">
+<title>CBT 個案概念化圖 (CCD)</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;600;700&display=swap');
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Noto Sans TC',sans-serif;color:#2c2c2c;padding:32px 40px;background:#fff;font-size:13px;line-height:1.7}
+h1{font-size:20px;font-weight:700;letter-spacing:2px;color:#5c4a32;text-align:center;margin-bottom:4px}
+.subtitle{text-align:center;font-size:11px;color:#8b7355;margin-bottom:28px;letter-spacing:1px}
+.section{border:1.5px solid #d4d0c8;border-radius:8px;padding:14px 16px;margin-bottom:12px}
+.section.l0{background:#faf8f4} .section.l1{background:#f5f0e6}
+.section.l2{background:#f0ebe0} .section.l3{background:#ebe5d8}
+.s-label{font-size:12px;font-weight:600;color:#5c4a32;letter-spacing:.5px;margin-bottom:6px}
+.s-content{font-size:13px;line-height:1.8;white-space:pre-wrap}
+.s-empty{color:#a0a0a0;font-style:italic;font-size:12px}
+.connector{text-align:center;padding:6px 0;color:#8b7355;font-size:16px}
+.divider{border:none;border-top:1.5px solid #d4d0c8;margin:20px 0}
+.sit-grid{display:grid;grid-template-columns:repeat(${Math.min(state.situations.length,3)},1fr);gap:12px;margin-top:12px}
+.sit-col{flex:1;min-width:0;break-inside:avoid}
+.sit-num{text-align:center;font-size:11px;font-weight:600;color:#8b7355;letter-spacing:2px;margin-bottom:8px}
+.sit-block{border:1px solid #d4d0c8;border-radius:6px;padding:10px 12px;margin-bottom:6px}
+.sit-block.b0{background:#f7f4ee} .sit-block.b1{background:#f2ede4}
+.sit-block.b2{background:#ede7db} .sit-block.b3{background:#f5efe5}
+.sit-block.b4{background:#f0eadf}
+.sit-fl{font-size:11px;font-weight:600;color:#5c4a32;margin-bottom:3px}
+.sit-fv{font-size:12px;line-height:1.6;white-space:pre-wrap}
+.small-conn{text-align:center;padding:3px 0;color:#8b7355;font-size:12px}
+@media print{
+  body{padding:20px 24px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .section,.sit-block{break-inside:avoid}
+  @page{size:portrait;margin:15mm}
+}
+</style></head><body>
+<h1>CBT 個案概念化圖</h1>
+<div class="subtitle">Cognitive Conceptualization Diagram — J. Beck</div>`;
+
+  const levels = ['l0','l1','l2','l3'];
+  TOP_FIELDS.forEach((f,i)=>{
+    if(i>0) html+='<div class="connector">▼</div>';
+    const v = state[f.key];
+    html+=`<div class="section ${levels[i]}">
+      <div class="s-label">${f.label}</div>
+      ${v?`<div class="s-content">${esc(v)}</div>`:`<div class="s-empty">尚未填寫</div>`}
+    </div>`;
+  });
+
+  html+='<hr class="divider">';
+  html+='<div class="sit-grid">';
+  const bgs = ['b0','b1','b2','b3','b4'];
+  state.situations.forEach((sit,i)=>{
+    html+=`<div class="sit-col"><div class="sit-num">情境 #${i+1}</div>`;
+    SIT_FIELDS.forEach((f,fi)=>{
+      if(fi>0) html+='<div class="small-conn">▼</div>';
+      html+=`<div class="sit-block ${bgs[fi]}">
+        <div class="sit-fl">${f.label}</div>
+        <div class="sit-fv">${sit[f.key]?esc(sit[f.key]):'<span class="s-empty">尚未填寫</span>'}</div>
+      </div>`;
+    });
+    html+='</div>';
+  });
+  html+='</div></body></html>';
+  return html;
+}
+
+// ── Export Word ──
+function exportWord(){
+  const topColors = ['#faf8f4','#f5f0e6','#f0ebe0','#ebe5d8'];
+  const sitBgs = ['#f7f4ee','#f2ede4','#ede7db','#f5efe5','#f0eadf'];
+
+  let html = `<html xmlns:o="urn:schemas-microsoft-com:office:office"
+xmlns:w="urn:schemas-microsoft-com:office:word"
+xmlns="http://www.w3.org/TR/REC-html40">
+<head><meta charset="UTF-8">
+<style>
+body{font-family:'Microsoft JhengHei','PingFang TC','Noto Sans TC',sans-serif;color:#2c2c2c;font-size:12pt;line-height:1.6}
+h1{font-size:18pt;font-weight:bold;color:#5c4a32;text-align:center;margin-bottom:2pt}
+.subtitle{text-align:center;font-size:9pt;color:#8b7355;margin-bottom:20pt}
+.section{border:1px solid #d4d0c8;border-radius:4px;padding:10px 14px;margin-bottom:8px}
+.s-label{font-size:10pt;font-weight:bold;color:#5c4a32;margin-bottom:4px}
+.s-content{font-size:11pt;white-space:pre-wrap}
+.s-empty{color:#a0a0a0;font-style:italic;font-size:10pt}
+.connector{text-align:center;padding:4px 0;color:#8b7355;font-size:14pt}
+table{border-collapse:collapse;width:100%;margin-top:14px}
+td,th{border:1px solid #d4d0c8;padding:8px 10px;vertical-align:top;font-size:10pt}
+th{font-weight:bold;color:#5c4a32;text-align:center}
+.fl{font-weight:bold;color:#5c4a32;white-space:nowrap}
+</style></head><body>
+<h1>CBT 個案概念化圖 (CCD)</h1>
+<div class="subtitle">Cognitive Conceptualization Diagram — J. Beck</div>`;
+
+  TOP_FIELDS.forEach((f,i)=>{
+    if(i>0) html+='<div class="connector">▼</div>';
+    const v=state[f.key];
+    html+=`<div class="section" style="background:${topColors[i]}">
+      <div class="s-label">${f.label}</div>
+      ${v?`<div class="s-content">${esc(v)}</div>`:`<div class="s-empty">尚未填寫</div>`}
+    </div>`;
+  });
+
+  // Situations table
+  html+='<table>';
+  html+='<tr><th style="background:#ebe5d8"></th>';
+  state.situations.forEach((_,i)=>{
+    html+=`<th style="background:#ebe5d8">情境 #${i+1}</th>`;
+  });
+  html+='</tr>';
+
+  SIT_FIELDS.forEach((f,fi)=>{
+    html+='<tr>';
+    html+=`<td class="fl" style="background:${sitBgs[fi]}">${f.label}</td>`;
+    state.situations.forEach(sit=>{
+      const v=sit[f.key];
+      html+=`<td style="background:${sitBgs[fi]}">${v?esc(v):'<span class="s-empty">尚未填寫</span>'}</td>`;
+    });
+    html+='</tr>';
+  });
+  html+='</table></body></html>';
+
+  const blob=new Blob(['\ufeff'+html],{type:'application/msword;charset=utf-8'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');
+  a.href=url;
+  a.download='CBT_CCD_個案概念化.doc';
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+// ── Init ──
+renderTop();
+renderSituations();
+</script>
+</body>
+</html>
